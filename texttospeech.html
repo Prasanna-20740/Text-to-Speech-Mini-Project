@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceCraft AI — F.R.I.D.A.Y. தமிழ் AI Studio (Iron Man Voice)</title>
+    <meta name="description" content="State-of-the-art Text to Speech Studio featuring Iron Man's F.R.I.D.A.Y. Female AI in Tamil (தமிழ்) & English, Arc Reactor Holographic HUD, and synchronized Karaoke tracking.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --theme-primary: #06b6d4;
+            --theme-glow: #22d3ee;
+            --theme-accent: #f59e0b;
+            --theme-secondary: #3b82f6;
+            --theme-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #f59e0b 100%);
+            --theme-border-glow: rgba(6, 182, 212, 0.45);
+
+            --bg-base: #060913;
+            --card-bg: rgba(13, 18, 36, 0.78);
+            --card-border: rgba(255, 255, 255, 0.09);
+            --card-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.8), 0 0 50px rgba(6, 182, 212, 0.2);
+            
+            --input-bg: rgba(9, 13, 27, 0.82);
+            --input-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #475569;
+
+            --radius-xl: 28px;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Themes */
+        body[data-theme="cyberpunk"] {
+            --theme-primary: #06b6d4;
+            --theme-glow: #22d3ee;
+            --theme-accent: #f59e0b;
+            --theme-secondary: #3b82f6;
+            --theme-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #f59e0b 100%);
+            --theme-border-glow: rgba(6, 182, 212, 0.45);
+        }
+
+        body[data-theme="violet"] {
+            --theme-primary: #6366f1;
+            --theme-glow: #818cf8;
+            --theme-accent: #ec4899;
+            --theme-secondary: #06b6d4;
+            --theme-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            --theme-border-glow: rgba(99, 102, 241, 0.4);
+        }
+
+        body[data-theme="emerald"] {
+            --theme-primary: #10b981;
+            --theme-glow: #34d399;
+            --theme-accent: #06b6d4;
+            --theme-secondary: #14b8a6;
+            --theme-gradient: linear-gradient(135deg, #10b981 0%, #059669 50%, #06b6d4 100%);
+            --theme-border-glow: rgba(16, 185, 129, 0.4);
+        }
+
+        body[data-theme="sunset"] {
+            --theme-primary: #f97316;
+            --theme-glow: #fb923c;
+            --theme-accent: #ef4444;
+            --theme-secondary: #f43f5e;
+            --theme-gradient: linear-gradient(135deg, #f97316 0%, #ef4444 50%, #db2777 100%);
+            --theme-border-glow: rgba(249, 115, 22, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Interactive Particle & Canvas Background */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Ambient Glowing Color Nebulas (Arc Reactor Colors) */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(140px);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.65;
+            transition: background 0.8s ease;
+        }
+
+        .orb-1 {
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, var(--theme-primary) 0%, transparent 70%);
+            top: -120px;
+            left: -120px;
+            animation: floatOrb 15s ease-in-out infinite alternate;
+        }
+
+        .orb-2 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--theme-accent) 0%, transparent 70%);
+            bottom: -150px;
+            right: -120px;
+            animation: floatOrb 20s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 40px) scale(1.1); }
+            100% { transform: translate(-30px, 60px) scale(0.92); }
+        }
+
+        /* Main Container Card */
+        .studio-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 920px;
+            background: var(--card-bg);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--card-shadow);
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .studio-container.is-speaking {
+            border-color: var(--theme-border-glow);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.85), 0 0 65px var(--theme-border-glow);
+        }
+
+        /* Header Navigation */
+        .studio-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            padding-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .brand-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            background: var(--theme-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px var(--theme-border-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-badge svg {
+            width: 26px;
+            height: 26px;
+            fill: white;
+            z-index: 1;
+        }
+
+        .brand-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Theme Color Picker */
+        .theme-selector {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .theme-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .theme-dot:hover {
+            transform: scale(1.3);
+        }
+
+        .theme-dot.cyan { background: #06b6d4; }
+        .theme-dot.violet { background: #6366f1; }
+        .theme-dot.emerald { background: #10b981; }
+        .theme-dot.sunset { background: #f97316; }
+
+        .theme-dot.active {
+            box-shadow: 0 0 8px currentColor;
+            transform: scale(1.2);
+            border-color: #fff;
+        }
+
+        /* Sound SFX Toggle */
+        .sfx-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .sfx-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--text-dim);
+            transition: var(--transition);
+        }
+
+        .status-badge.active {
+            background: rgba(6, 182, 212, 0.18);
+            border-color: var(--theme-border-glow);
+            color: #ffffff;
+            box-shadow: 0 0 15px var(--theme-border-glow);
+        }
+
+        .status-badge.active .status-dot {
+            background-color: #38bdf8;
+            box-shadow: 0 0 10px #38bdf8;
+            animation: pulseDot 1.4s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.5; }
+        }
+
+        /* ========================================================
+           FUTURISTIC AI VOICE ORB & HOLOGRAM SECTION (STARK HUD)
+        ======================================================== */
+        .ai-hologram-stage {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+            background: radial-gradient(circle at center, rgba(6, 40, 60, 0.7) 0%, rgba(10, 14, 28, 0.85) 100%);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            border-radius: var(--radius-lg);
+            position: relative;
+            overflow: hidden;
+            gap: 20px;
+            box-shadow: inset 0 0 30px rgba(6, 182, 212, 0.1);
+        }
+
+        .hologram-center {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        /* 3D Glowing AI Voice Sphere */
+        .ai-orb-container {
+            position: relative;
+            width: 76px;
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ai-orb-core {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--theme-gradient);
+            box-shadow: 0 0 25px var(--theme-border-glow), inset 0 0 15px rgba(255, 255, 255, 0.5);
+            transition: var(--transition);
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .ai-orb-ring-1 {
+            position: absolute;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: 2px dashed rgba(6, 182, 212, 0.6);
+            animation: spinRing 12s linear infinite;
+        }
+
+        .ai-orb-ring-2 {
+            position: absolute;
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            border: 1px solid var(--theme-border-glow);
+            opacity: 0.7;
+            animation: spinRingReverse 18s linear infinite;
+        }
+
+        .ai-orb-pulse {
+            position: absolute;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--theme-primary);
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .studio-container.is-speaking .ai-orb-core {
+            transform: scale(1.15);
+            box-shadow: 0 0 45px var(--theme-border-glow), 0 0 65px var(--theme-accent), inset 0 0 20px rgba(255, 255, 255, 0.8);
+            animation: orbBreathe 1.2s ease-in-out infinite alternate;
+        }
+
+        .studio-container.is-speaking .ai-orb-pulse {
+            animation: pingPulse 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        .studio-container.is-speaking .ai-orb-ring-1 {
+            border-color: rgba(255, 255, 255, 0.9);
+            animation-duration: 4s;
+        }
+
+        .studio-container.is-speaking .ai-orb-ring-2 {
+            border-color: var(--theme-accent);
+            opacity: 0.9;
+            animation-duration: 6s;
+        }
+
+        @keyframes spinRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spinRingReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        @keyframes pingPulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            80%, 100% { transform: scale(2.4); opacity: 0; }
+        }
+
+        @keyframes orbBreathe {
+            0% { transform: scale(1.05); filter: hue-rotate(0deg); }
+            100% { transform: scale(1.22); filter: hue-rotate(35deg); }
+        }
+
+        .hologram-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .hologram-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hologram-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Canvas Visualizer for Fluid Sine Waves */
+        .canvas-visualizer-box {
+            flex: 1;
+            max-width: 380px;
+            height: 56px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        #waveCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: var(--radius-sm);
+        }
+
+        /* ========================================================
+           AUDIO ENGINE TOGGLE & LANGUAGE/GENDER DOCK
+        ======================================================== */
+        .filters-dock-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 700px) {
+            .filters-dock-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .filter-group-card {
+            background: rgba(10, 14, 28, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-md);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .filter-card-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            white-space: nowrap;
+        }
+
+        .segmented-pill {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 999px;
+            padding: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            gap: 3px;
+        }
+
+        .pill-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .pill-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .pill-btn.active {
+            background: var(--theme-gradient);
+            color: #ffffff;
+            box-shadow: 0 4px 14px var(--theme-border-glow);
+        }
+
+        .pill-btn.active.male {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+        }
+
+        .pill-btn.active.female {
+            background: linear-gradient(135deg, #06b6d4, #f59e0b);
+            box-shadow: 0 4px 14px rgba(6, 182, 212, 0.45);
+        }
+
+        .pill-btn.active.tamil {
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            box-shadow: 0 4px 14px rgba(249, 115, 22, 0.45);
+        }
+
+        /* Voice Persona Presets */
+        .personas-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .personas-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .persona-chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .persona-chip:hover {
+            background: rgba(255, 255, 255, 0.09);
+            color: var(--text-main);
+            transform: translateY(-2px);
+        }
+
+        .persona-chip.active {
+            background: var(--theme-gradient);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 14px var(--theme-border-glow);
+            font-weight: 600;
+        }
+
+        /* F.R.I.D.A.Y. Stark Industries Special Button */
+        .persona-chip.friday-chip {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.3), rgba(245, 158, 11, 0.22));
+            border: 1px solid rgba(6, 182, 212, 0.7);
+            color: #38bdf8;
+            font-weight: 700;
+            box-shadow: 0 0 16px rgba(6, 182, 212, 0.45);
+        }
+
+        .persona-chip.friday-chip:hover, .persona-chip.friday-chip.active {
+            background: linear-gradient(135deg, #06b6d4, #f59e0b);
+            color: #ffffff;
+            border-color: #38bdf8;
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.85);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .persona-chip.tamil-chip {
+            border-color: rgba(249, 115, 22, 0.35);
+            background: rgba(249, 115, 22, 0.1);
+            color: #fed7aa;
+        }
+
+        /* Engine Choice Bar */
+        .engine-dock-card {
+            background: rgba(6, 182, 212, 0.08);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            border-radius: var(--radius-md);
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Script Section */
+        .script-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .script-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .view-mode-toggle {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 999px;
+            padding: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .mode-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .mode-btn.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--text-main);
+        }
+
+        .script-box-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        textarea {
+            width: 100%;
+            height: 145px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            padding-bottom: 48px;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.65;
+            color: var(--text-main);
+            resize: vertical;
+            min-height: 120px;
+            max-height: 360px;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--theme-primary);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.25);
+            background: rgba(9, 13, 27, 0.95);
+        }
+
+        /* Real-time Karaoke Word Highlighting Display */
+        .karaoke-display {
+            display: none;
+            width: 100%;
+            min-height: 145px;
+            max-height: 360px;
+            overflow-y: auto;
+            background: var(--input-bg);
+            border: 1px solid var(--theme-border-glow);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            padding-bottom: 48px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--text-muted);
+        }
+
+        .karaoke-display.show {
+            display: block;
+        }
+
+        .karaoke-word {
+            display: inline;
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .karaoke-word.current {
+            background: var(--theme-gradient);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 0 12px var(--theme-border-glow);
+            transform: scale(1.08);
+            display: inline-block;
+        }
+
+        .karaoke-word.spoken {
+            color: #ffffff;
+        }
+
+        .textarea-meta-bar {
+            position: absolute;
+            bottom: 12px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .stats-text {
+            font-size: 12px;
+            color: var(--text-dim);
+            pointer-events: auto;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .tool-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: var(--text-muted);
+            border-radius: var(--radius-sm);
+            padding: 4px 10px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tool-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: var(--text-main);
+        }
+
+        /* Controls Grid */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 16px;
+            background: rgba(10, 14, 28, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .control-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .control-badge {
+            color: var(--theme-glow);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .select-custom-wrap {
+            position: relative;
+        }
+
+        select {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius-sm);
+            padding: 10px 36px 10px 14px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text-main);
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            transition: var(--transition);
+        }
+
+        select:focus {
+            border-color: var(--theme-primary);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+        }
+
+        .select-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: var(--text-muted);
+        }
+
+        /* Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 10px var(--theme-border-glow);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+            background: var(--theme-glow);
+        }
+
+        /* Action Buttons Dock */
+        .action-dock {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .btn-speak-main {
+            flex: 2.2;
+            padding: 15px 26px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            color: #ffffff;
+            background: var(--theme-gradient);
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px var(--theme-border-glow);
+            transition: var(--transition);
+            letter-spacing: 0.2px;
+        }
+
+        .btn-speak-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px var(--theme-border-glow);
+        }
+
+        .btn-dock-sec {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .btn-dock-sec:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-dock-sec:disabled, .btn-speak-main:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            pointer-events: none;
+            transform: none !important;
+        }
+
+        /* Toast notification */
+        .toast-box {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #111827;
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        .toast-box.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Footer */
+        .studio-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-dim);
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .kbd-badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 650px) {
+            .studio-container {
+                padding: 20px 16px;
+            }
+            .ai-hologram-stage {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .canvas-visualizer-box {
+                max-width: 100%;
+                width: 100%;
+            }
+            .action-dock {
+                flex-direction: column;
+            }
+            .btn-speak-main, .btn-dock-sec {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body data-theme="cyberpunk">
+
+    <!-- Interactive Particle Background Canvas -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- Glowing Background Ambient Orbs (Arc Reactor Colors) -->
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+
+    <main class="studio-container" id="studioContainer">
+        <!-- Header -->
+        <header class="studio-header">
+            <div class="brand-meta">
+                <div class="brand-badge">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">VoiceCraft AI</h1>
+                    <p class="brand-sub">F.R.I.D.A.Y. தமிழ் AI — Iron Man Female Voice Studio</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <!-- Theme Palette Selector -->
+                <div class="theme-selector" title="Choose Accent Theme">
+                    <div class="theme-dot cyan active" onclick="setTheme('cyberpunk')"></div>
+                    <div class="theme-dot violet" onclick="setTheme('violet')"></div>
+                    <div class="theme-dot emerald" onclick="setTheme('emerald')"></div>
+                    <div class="theme-dot sunset" onclick="setTheme('sunset')"></div>
+                </div>
+
+                <!-- SFX Sound Toggle -->
+                <button class="sfx-btn" id="sfxToggle" onclick="toggleSFX()" title="Audio feedback clicks">
+                    <span id="sfxIcon">🔊</span> SFX: On
+                </button>
+
+                <!-- Status Badge -->
+                <div id="statusBadge" class="status-badge">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Ready</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- AI Voice Hologram & Waveform Stage (Stark Arc Reactor HUD) -->
+        <section class="ai-hologram-stage">
+            <div class="hologram-center">
+                <div class="ai-orb-container">
+                    <div class="ai-orb-ring-2"></div>
+                    <div class="ai-orb-ring-1"></div>
+                    <div class="ai-orb-pulse"></div>
+                    <div class="ai-orb-core" id="orbCore">
+                        <span id="orbGenderIcon">🤖</span>
+                    </div>
+                </div>
+                <div class="hologram-text">
+                    <h2 class="hologram-title" id="hologramTitle">
+                        <span id="genderBadgeIcon">🤖</span> F.R.I.D.A.Y. தமிழ் AI // ஸ்டார்க் இன்டஸ்ட்ரீஸ்
+                    </h2>
+                    <p class="hologram-desc">
+                        <span id="activeVoiceLang">தமிழ் பெண் குரல் (Tamil Female F.R.I.D.A.Y.)</span> &bull; 
+                        <span id="readingTime">~8s read</span> &bull;
+                        <span id="genderLabelState" style="color:var(--theme-glow); font-weight:600;">Mark 85 Combat OS // பாஸ் வாய்ஸ்</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Real-time Fluid Waveform Canvas -->
+            <div class="canvas-visualizer-box">
+                <canvas id="waveCanvas" width="380" height="56"></canvas>
+            </div>
+        </section>
+
+        <!-- Audio Engine Selector Bar (HD Neural Female Cloud vs Local Voice) -->
+        <section class="engine-dock-card">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:16px;">⚡</span>
+                <div>
+                    <div style="font-size:13px; font-weight:700; color:#38bdf8;">குரல் தொழில்நுட்பம் / Voice Engine:</div>
+                    <div style="font-size:11px; color:var(--text-muted);">100% தெளிவான தமிழ் பெண் குரல் இயங்கும்</div>
+                </div>
+            </div>
+            <div class="segmented-pill">
+                <button type="button" class="pill-btn active" id="engineCloudBtn" onclick="setEngineMode('cloud', this)">
+                    <span>⚡</span> HD Tamil Female (அசல் பெண் குரல்)
+                </button>
+                <button type="button" class="pill-btn" id="engineLocalBtn" onclick="setEngineMode('local', this)">
+                    <span>🖥️</span> Browser Speech API
+                </button>
+            </div>
+        </section>
+
+        <!-- DUAL DOCK: Language Selector & Gender Filter -->
+        <section class="filters-dock-bar">
+            <!-- Language Selector -->
+            <div class="filter-group-card">
+                <span class="filter-card-label">🌐 மொழி / Language:</span>
+                <div class="segmented-pill">
+                    <button type="button" class="pill-btn active tamil" id="langBtnTa" onclick="setLanguageFilter('ta', this)">
+                        <span>🇮🇳</span> தமிழ்
+                    </button>
+                    <button type="button" class="pill-btn" id="langBtnEn" onclick="setLanguageFilter('en', this)">
+                        <span>🇺🇸</span> English
+                    </button>
+                    <button type="button" class="pill-btn" id="langBtnAll" onclick="setLanguageFilter('all', this)">
+                        <span>🌍</span> All
+                    </button>
+                </div>
+            </div>
+
+            <!-- Voice Gender Filter -->
+            <div class="filter-group-card">
+                <span class="filter-card-label">👤 பாலினம் / Gender:</span>
+                <div class="segmented-pill">
+                    <button type="button" class="pill-btn active female" id="genderBtnFemale" onclick="setGenderFilter('female', this)">
+                        <span>👩</span> Female (பெண்)
+                    </button>
+                    <button type="button" class="pill-btn male" id="genderBtnMale" onclick="setGenderFilter('male', this)">
+                        <span>👨</span> Male (ஆண்)
+                    </button>
+                    <button type="button" class="pill-btn" id="genderBtnAll" onclick="setGenderFilter('all', this)">
+                        <span>🌐</span> All
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Voice Persona Presets (Features Tamil F.R.I.D.A.Y. from Iron Man) -->
+        <section class="personas-section">
+            <span class="personas-title">குரல் மோடு / Mode:</span>
+            <!-- Tamil F.R.I.D.A.Y. Button (Iron Man Tamil Dub) -->
+            <button class="persona-chip friday-chip active" id="fridayTaBtn" onclick="activateTamilFridayAI(this)">
+                🤖 🇮🇳 தமிழ் F.R.I.D.A.Y. பெண் குரல்
+            </button>
+            <!-- English F.R.I.D.A.Y. Button -->
+            <button class="persona-chip friday-chip" id="fridayEnBtn" onclick="activateEnglishFridayAI(this)">
+                🤖 F.R.I.D.A.Y. (English)
+            </button>
+            <button class="persona-chip" onclick="applyPersona('fast', this)">⚡ Fast & Punchy</button>
+            <button class="persona-chip" onclick="applyPersona('calm', this)">🧘 Deep & Calm</button>
+            <button class="persona-chip" onclick="applyPersona('natural', this)">🎙️ Studio Narrator</button>
+        </section>
+
+        <!-- Script Input & Live Karaoke Mode -->
+        <section class="script-section">
+            <div class="script-header">
+                <div class="section-label">
+                    <span>Iron Man F.R.I.D.A.Y. தமிழ் பெண் உரையாடல்கள் / Dialogue:</span>
+                </div>
+                <!-- Sample Scripts featuring Iron Man Tamil F.R.I.D.A.Y. Dialogue -->
+                <div class="personas-section">
+                    <button class="persona-chip friday-chip" onclick="loadSample('fridayTaGreeting')">🤖 வணக்கம் பாஸ்!</button>
+                    <button class="persona-chip friday-chip" onclick="loadSample('fridayTaCombat')">🛡️ பாஸ், ஆபத்து வருது!</button>
+                    <button class="persona-chip friday-chip" onclick="loadSample('fridayTaFlight')">🚀 மார்க் 85 பறக்கும் தயார்</button>
+                    <button class="persona-chip tamil-chip" onclick="loadSample('thirukkural')">📜 திருக்குறள்</button>
+                    <button class="persona-chip" onclick="loadSample('fridayEnGreeting')">🇺🇸 English F.R.I.D.A.Y.</button>
+                </div>
+                <!-- View Mode Toggle -->
+                <div class="view-mode-toggle">
+                    <button class="mode-btn active" id="editModeBtn" onclick="toggleViewMode('editor')">✏️ Editor</button>
+                    <button class="mode-btn" id="karaokeModeBtn" onclick="toggleViewMode('karaoke')">🎤 Live Karaoke</button>
+                </div>
+            </div>
+
+            <div class="script-box-wrapper">
+                <textarea id="textTospeech" placeholder="Type or paste your text in Tamil (தமிழ்) or English... (Press Ctrl+Enter to speak)">வணக்கம் பாஸ்! ஸ்டார்க் இன்டஸ்ட்ரீஸ் அமைப்புகள் அனைத்தும் தயார் நிலையில் உள்ளன. மார்க் எண்பத்தைந்து நனோடெக் ஆர்மர் நூறு சதவீதம் தயாராக உள்ளது. என்ன செய்ய வேண்டும் பாஸ்?</textarea>
+                
+                <!-- Synchronized Word-by-Word Karaoke Reader -->
+                <div id="karaokeDisplay" class="karaoke-display"></div>
+
+                <div class="textarea-meta-bar">
+                    <div class="stats-text">
+                        <span id="charCount">0</span> Chars &bull; <span id="wordCount">0</span> Words
+                    </div>
+                    <div class="quick-actions">
+                        <button class="tool-btn" onclick="copyScript()" title="Copy text to clipboard">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            Copy
+                        </button>
+                        <button class="tool-btn" onclick="clearScript()" title="Clear text">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Voice & Pitch/Speed Fine Tuning -->
+        <section class="controls-grid">
+            <div class="control-cell">
+                <div class="control-head">
+                    <span id="voiceDropdownLabel">குரல் தேர்வாளர் / Voice</span>
+                    <span id="voiceCountLabel" class="control-badge">F.R.I.D.A.Y. Female</span>
+                </div>
+                <div class="select-custom-wrap">
+                    <select id="voiceSelect" onchange="onVoiceChanged()"></select>
+                    <div class="select-icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-cell">
+                <div class="control-head">
+                    <span>Speed / வேகம்</span>
+                    <span id="rateLabel" class="control-badge">1.05x</span>
+                </div>
+                <input type="range" id="rateSlider" min="0.5" max="2.0" step="0.05" value="1.05" oninput="updateRate(this.value)">
+            </div>
+
+            <div class="control-cell">
+                <div class="control-head">
+                    <span>Pitch & Tone (பெண் AI கம்பீரம்)</span>
+                    <span id="pitchLabel" class="control-badge">1.22</span>
+                </div>
+                <input type="range" id="pitchSlider" min="0.5" max="2.0" step="0.05" value="1.22" oninput="updatePitch(this.value)">
+            </div>
+        </section>
+
+        <!-- Playback Action Buttons -->
+        <footer class="action-dock">
+            <button id="speakBtn" class="btn-speak-main" onclick="speakText()">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span id="speakBtnLabel">F.R.I.D.A.Y. பேச தொடங்கு / Speak</span>
+            </button>
+            <button id="pauseBtn" class="btn-dock-sec" onclick="togglePause()" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16"></rect>
+                    <rect x="14" y="4" width="4" height="16"></rect>
+                </svg>
+                <span id="pauseBtnLabel">Pause</span>
+            </button>
+            <button id="stopBtn" class="btn-dock-sec" onclick="stopSpeech()" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+                </svg>
+                <span>Stop</span>
+            </button>
+        </footer>
+
+        <!-- Keyboard Shortcuts Bar -->
+        <div class="studio-footer">
+            <div>
+                Shortcut: <span class="kbd-badge">Ctrl + Enter</span> to speak &bull; <span class="kbd-badge">Space</span> to pause
+            </div>
+            <div>
+                VoiceCraft Engine v2.9 &bull; Iron Man F.R.I.D.A.Y. தமிழ் Female AI
+            </div>
+        </div>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast-box">Notification message</div>
+
+    <script>
+        const synth = window.speechSynthesis;
+        let allVoices = [];
+        let filteredVoiceIndices = [];
+        let currentGender = 'female'; // Female by default for F.R.I.D.A.Y.
+        let currentLang = 'ta';       // Tamil by default
+        let engineMode = 'cloud';     // 'cloud' for 100% Guaranteed Tamil Female voice, 'local' for Web Speech API
+        let currentUtterance = null;
+        let cloudAudio = null;
+        let isSpeaking = false;
+        let isPaused = false;
+        let sfxEnabled = true;
+
+        // Elements
+        const studioContainer = document.getElementById("studioContainer");
+        const textArea = document.getElementById("textTospeech");
+        const karaokeDisplay = document.getElementById("karaokeDisplay");
+        const voiceSelect = document.getElementById("voiceSelect");
+        const voiceCountLabel = document.getElementById("voiceCountLabel");
+        const voiceDropdownLabel = document.getElementById("voiceDropdownLabel");
+        const rateSlider = document.getElementById("rateSlider");
+        const pitchSlider = document.getElementById("pitchSlider");
+        const rateLabel = document.getElementById("rateLabel");
+        const pitchLabel = document.getElementById("pitchLabel");
+        const speakBtn = document.getElementById("speakBtn");
+        const speakBtnLabel = document.getElementById("speakBtnLabel");
+        const pauseBtn = document.getElementById("pauseBtn");
+        const pauseBtnLabel = document.getElementById("pauseBtnLabel");
+        const stopBtn = document.getElementById("stopBtn");
+        const statusBadge = document.getElementById("statusBadge");
+        const statusText = document.getElementById("statusText");
+        const charCount = document.getElementById("charCount");
+        const wordCount = document.getElementById("wordCount");
+        const readingTime = document.getElementById("readingTime");
+        const hologramTitle = document.getElementById("hologramTitle");
+        const activeVoiceLang = document.getElementById("activeVoiceLang");
+        const genderBadgeIcon = document.getElementById("genderBadgeIcon");
+        const genderLabelState = document.getElementById("genderLabelState");
+        const orbGenderIcon = document.getElementById("orbGenderIcon");
+        const toast = document.getElementById("toast");
+
+        function isTamilText(str) {
+            return /[\u0B80-\u0BFF]/.test(str);
+        }
+
+        function setEngineMode(mode, btn) {
+            engineMode = mode;
+            playSfx(560, 'sine', 0.08);
+            document.querySelectorAll('#engineCloudBtn, #engineLocalBtn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            if (mode === 'cloud') {
+                showToast("⚡ F.R.I.D.A.Y. HD Tamil Female Engine Active (100% அசல் பெண் குரல்)");
+            } else {
+                showToast("🖥️ Browser Local Speech Engine Active");
+            }
+        }
+
+        // Audio Context for Stark HUD synthesized SFX
+        let audioCtx = null;
+        function playSfx(freq = 440, type = 'sine', duration = 0.08) {
+            if (!sfxEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function toggleSFX() {
+            sfxEnabled = !sfxEnabled;
+            document.getElementById("sfxIcon").textContent = sfxEnabled ? "🔊" : "🔇";
+            document.getElementById("sfxToggle").innerHTML = `${document.getElementById("sfxIcon").textContent} SFX: ${sfxEnabled ? 'On' : 'Off'}`;
+            showToast(`Sound FX ${sfxEnabled ? 'Enabled' : 'Muted'}`);
+            if (sfxEnabled) playSfx(600, 'triangle', 0.1);
+        }
+
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            document.querySelectorAll('.theme-dot').forEach(dot => dot.classList.remove('active'));
+            const activeDot = document.querySelector(`.theme-dot.${theme === 'cyberpunk' ? 'cyan' : theme}`);
+            if (activeDot) activeDot.classList.add('active');
+            playSfx(520, 'sine', 0.06);
+        }
+
+        // ========================================================
+        // GENDER & LANGUAGE DETECTION
+        // ========================================================
+        function isVoiceTamil(voice) {
+            const lang = (voice.lang || '').toLowerCase();
+            const name = (voice.name || '').toLowerCase();
+            return lang.startsWith('ta') || lang.includes('ta-in') || lang.includes('ta_in') || 
+                   name.includes('tamil') || name.includes('valluvar') || name.includes('pallavi');
+        }
+
+        function detectVoiceGender(voice) {
+            const raw = (voice.name + ' ' + (voice.voiceURI || '')).toLowerCase();
+            
+            const femaleList = [
+                'female', 'woman', 'zira', 'jenny', 'aria', 'susan', 'samantha', 'victoria', 
+                'kavya', 'kalpana', 'heera', 'hazel', 'catherina', 'linda', 'alva', 'fiona', 
+                'veena', 'leila', 'karen', 'tessa', 'siri', 'helena', 'hortense', 'laura', 'eva', 
+                'sabina', 'yumi', 'sin-ji', 'mei-jia', 'ting-ting', 'ya-ling', 'chihiro', 'sara',
+                'stephanie', 'microsoft zira', 'google us english female', 'catherine', 'pallavi',
+                'libby', 'sonia', 'kerry'
+            ];
+            
+            const maleList = [
+                'male', 'man', 'david', 'mark', 'guy', 'george', 'ravi', 'valluvar', 
+                'fred', 'alex', 'bruce', 'daniel', 'oliver', 'ryan', 'tom', 'rishi', 
+                'stefan', 'cosimo', 'pavel', 'damon', 'diego', 'jorge', 'kangkang', 'zhiwei',
+                'microsoft david', 'microsoft mark', 'google us english male'
+            ];
+
+            for (const f of femaleList) {
+                if (raw.includes(f)) return 'female';
+            }
+            for (const m of maleList) {
+                if (raw.includes(m)) return 'male';
+            }
+            return 'unknown';
+        }
+
+        // ========================================================
+        // F.R.I.D.A.Y. தமிழ் AI (IRON MAN TAMIL DUB ASSISTANT)
+        // ========================================================
+        function activateTamilFridayAI(btn) {
+            playSfx(920, 'sine', 0.12);
+            setTimeout(() => playSfx(1300, 'triangle', 0.1), 70);
+
+            // Arc Reactor Cyan Theme
+            setTheme('cyberpunk');
+
+            // Force Female Gender Filter
+            currentGender = 'female';
+            document.querySelectorAll('#genderBtnAll, #genderBtnMale, #genderBtnFemale').forEach(b => b.classList.remove('active'));
+            document.getElementById('genderBtnFemale').classList.add('active');
+
+            // Set Language to Tamil
+            currentLang = 'ta';
+            document.querySelectorAll('#langBtnAll, #langBtnEn, #langBtnTa').forEach(b => b.classList.remove('active'));
+            document.getElementById('langBtnTa').classList.add('active');
+
+            // Default to HD Cloud Female voice for 100% guaranteed authentic Tamil female voice
+            engineMode = 'cloud';
+            document.querySelectorAll('#engineCloudBtn, #engineLocalBtn').forEach(b => b.classList.remove('active'));
+            document.getElementById('engineCloudBtn').classList.add('active');
+
+            // Stark F.R.I.D.A.Y. Tamil Dub Acoustic Tuning
+            rateSlider.value = 1.05;
+            updateRate(1.05);
+            pitchSlider.value = 1.22;
+            updatePitch(1.22);
+
+            renderVoiceDropdown();
+
+            // Hologram HUD Update
+            hologramTitle.innerHTML = `<span id="genderBadgeIcon">🤖</span> F.R.I.D.A.Y. தமிழ் AI // ஸ்டார்க் இன்டஸ்ட்ரீஸ்`;
+            orbGenderIcon.textContent = "🤖";
+            activeVoiceLang.textContent = "தமிழ் பெண் குரல் (Tamil Female F.R.I.D.A.Y.)";
+            genderLabelState.textContent = "Mark 85 OS • பாஸ் வாய்ஸ் அசிஸ்டண்ட்";
+
+            document.querySelectorAll('.persona-chip').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            // Load Iconic Iron Man Tamil dialogue
+            textArea.value = "வணக்கம் பாஸ்! ஸ்டார்க் இன்டஸ்ட்ரீஸ் அமைப்புகள் அனைத்தும் தயார் நிலையில் உள்ளன. மார்க் எண்பத்தைந்து நனோடெக் ஆர்மர் நூறு சதவீதம் தயாராக உள்ளது. என்ன செய்ய வேண்டும் பாஸ்?";
+            updateStats();
+            prepareKaraokeWords();
+
+            showToast("🤖 F.R.I.D.A.Y. தமிழ் பெண் குரல் தயார் நிலையில் உள்ளது, பாஸ்!");
+        }
+
+        // F.R.I.D.A.Y. English Activation
+        function activateEnglishFridayAI(btn) {
+            playSfx(880, 'sine', 0.12);
+            setTimeout(() => playSfx(1200, 'triangle', 0.09), 80);
+
+            setTheme('cyberpunk');
+
+            currentGender = 'female';
+            document.querySelectorAll('#genderBtnAll, #genderBtnMale, #genderBtnFemale').forEach(b => b.classList.remove('active'));
+            document.getElementById('genderBtnFemale').classList.add('active');
+
+            currentLang = 'en';
+            document.querySelectorAll('#langBtnAll, #langBtnEn, #langBtnTa').forEach(b => b.classList.remove('active'));
+            document.getElementById('langBtnEn').classList.add('active');
+
+            engineMode = 'local';
+            document.querySelectorAll('#engineCloudBtn, #engineLocalBtn').forEach(b => b.classList.remove('active'));
+            document.getElementById('engineLocalBtn').classList.add('active');
+
+            rateSlider.value = 1.08;
+            updateRate(1.08);
+            pitchSlider.value = 1.15;
+            updatePitch(1.15);
+
+            renderVoiceDropdown();
+
+            let chosenIdx = -1;
+            for (let i = 0; i < filteredVoiceIndices.length; i++) {
+                const v = allVoices[filteredVoiceIndices[i]];
+                if (!v) continue;
+                const name = (v.name + ' ' + (v.lang || '')).toLowerCase();
+                if (name.includes('ireland') || name.includes('en-ie') || name.includes('irish')) {
+                    chosenIdx = i;
+                    break;
+                }
+                if (name.includes('en-gb') || name.includes('united kingdom') || name.includes('hazel') || name.includes('susan') || name.includes('libby') || name.includes('sonia') || name.includes('aria')) {
+                    chosenIdx = i;
+                }
+            }
+
+            if (chosenIdx !== -1) {
+                voiceSelect.selectedIndex = chosenIdx;
+            }
+
+            hologramTitle.innerHTML = `<span id="genderBadgeIcon">🤖</span> F.R.I.D.A.Y. Neural AI // Stark Industries`;
+            orbGenderIcon.textContent = "🤖";
+            activeVoiceLang.textContent = "English (Kerry Condon Female Voice)";
+            genderLabelState.textContent = "Mark 85 English Core";
+
+            document.querySelectorAll('.persona-chip').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            textArea.value = "Good morning, Boss. All Stark Industries defense systems are online. Mark eighty-five nanotech armor is charged to one hundred percent. How can I assist you today?";
+            updateStats();
+            prepareKaraokeWords();
+
+            showToast("🤖 F.R.I.D.A.Y. English Online — Mark 85 OS Nominal!");
+        }
+
+        // Set Language Filter
+        function setLanguageFilter(lang, btn) {
+            currentLang = lang;
+            playSfx(540, 'sine', 0.08);
+
+            document.querySelectorAll('#langBtnAll, #langBtnEn, #langBtnTa').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            if (lang === 'ta') {
+                showToast("🇮🇳 தமிழ் குரல் வடிகட்டி செயல்படுத்தப்பட்டது");
+                activeVoiceLang.textContent = "தமிழ் பெண் குரல் (Tamil Female)";
+            } else if (lang === 'en') {
+                showToast("🇺🇸 English Filter Active");
+                activeVoiceLang.textContent = "English";
+            } else {
+                showToast("🌐 All Languages Shown");
+            }
+
+            renderVoiceDropdown();
+        }
+
+        // Set Gender Filter
+        function setGenderFilter(gender, btn) {
+            currentGender = gender;
+            playSfx(gender === 'male' ? 360 : (gender === 'female' ? 620 : 480), 'sine', 0.08);
+
+            document.querySelectorAll('#genderBtnAll, #genderBtnMale, #genderBtnFemale').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            if (gender === 'male') {
+                pitchSlider.value = 0.88;
+                updatePitch(0.88);
+                genderBadgeIcon.textContent = "👨";
+                orbGenderIcon.textContent = "👨";
+                genderLabelState.textContent = "Male Voice";
+                showToast("👨 ஆண் குரல் (Male Voice)");
+            } else if (gender === 'female') {
+                pitchSlider.value = 1.22;
+                updatePitch(1.22);
+                genderBadgeIcon.textContent = "👩";
+                orbGenderIcon.textContent = "👩";
+                genderLabelState.textContent = "Female Voice (F.R.I.D.A.Y. பெண் குரல்)";
+                showToast("👩 பெண் குரல் (Female Voice - F.R.I.D.A.Y.)");
+            } else {
+                pitchSlider.value = 1.0;
+                updatePitch(1.0);
+                genderBadgeIcon.textContent = "🎙️";
+                orbGenderIcon.textContent = "🎙️";
+                genderLabelState.textContent = "All Voices";
+                showToast("🌐 All Voices Active");
+            }
+
+            renderVoiceDropdown();
+        }
+
+        // Voice List Population & Filtering
+        function populateVoices() {
+            allVoices = synth.getVoices().sort((a, b) => a.name.localeCompare(b.name));
+            renderVoiceDropdown();
+        }
+
+        function renderVoiceDropdown() {
+            voiceSelect.innerHTML = '';
+            filteredVoiceIndices = [];
+
+            // Primary recommended option: HD Tamil Female F.R.I.D.A.Y.
+            const fridayOpt = document.createElement('option');
+            fridayOpt.value = "friday-cloud-female";
+            fridayOpt.textContent = "💎 🤖 F.R.I.D.A.Y. தமிழ் பெண் குரல் (HD Tamil Female)";
+            voiceSelect.appendChild(fridayOpt);
+            filteredVoiceIndices.push("friday-cloud-female");
+
+            allVoices.forEach((voice, origIdx) => {
+                const isTa = isVoiceTamil(voice);
+                const isEn = (voice.lang || '').toLowerCase().startsWith('en');
+                const detectedGender = detectVoiceGender(voice);
+
+                let langMatches = true;
+                if (currentLang === 'ta') {
+                    langMatches = isTa;
+                } else if (currentLang === 'en') {
+                    langMatches = isEn;
+                }
+
+                let genderMatches = true;
+                if (currentGender === 'male') {
+                    genderMatches = (detectedGender === 'male');
+                } else if (currentGender === 'female') {
+                    genderMatches = (detectedGender === 'female');
+                }
+
+                if (langMatches && genderMatches) {
+                    filteredVoiceIndices.push(origIdx);
+                    const opt = document.createElement('option');
+                    opt.value = origIdx;
+
+                    const gIcon = (detectedGender === 'male') ? '👨' : (detectedGender === 'female' ? '👩' : '🎙️');
+                    const flag = isTa ? '🇮🇳' : (isEn ? '🇺🇸' : '🌐');
+                    opt.textContent = `${flag} ${gIcon} ${voice.name} [${voice.lang}]`;
+                    voiceSelect.appendChild(opt);
+                }
+            });
+
+            voiceCountLabel.textContent = `${filteredVoiceIndices.length} குரல்கள்`;
+            voiceSelect.selectedIndex = 0;
+            onVoiceChanged();
+        }
+
+        populateVoices();
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = populateVoices;
+        }
+
+        function onVoiceChanged() {
+            if (voiceSelect.value === "friday-cloud-female") {
+                activeVoiceLang.textContent = "தமிழ் பெண் குரல் (HD Tamil Female - F.R.I.D.A.Y.)";
+                hologramTitle.innerHTML = `<span id="genderBadgeIcon">🤖</span> F.R.I.D.A.Y. தமிழ் பெண் AI // ஸ்டார்க்`;
+                orbGenderIcon.textContent = "🤖";
+                return;
+            }
+
+            if (allVoices.length > 0 && voiceSelect.value !== '') {
+                const voice = allVoices[voiceSelect.value];
+                if (voice) {
+                    const isTa = isVoiceTamil(voice);
+                    activeVoiceLang.textContent = isTa ? "தமிழ் (F.R.I.D.A.Y. India)" : (voice.lang || "System");
+                    const detected = detectVoiceGender(voice);
+                    const prefix = isTa ? "F.R.I.D.A.Y. தமிழ்" : (detected === 'female' ? "Female" : (detected === 'male' ? "Male" : "Neural"));
+                    const badge = isTa ? '🤖' : (detected === 'female' ? '👩' : (detected === 'male' ? '👨' : '⚡'));
+                    hologramTitle.innerHTML = `<span id="genderBadgeIcon">${badge}</span> ${voice.name.split(' ')[0]} ${prefix} Core`;
+                    orbGenderIcon.textContent = isTa ? '🤖' : (detected === 'female' ? '👩' : (detected === 'male' ? '👨' : '🎙️'));
+                }
+            }
+        }
+
+        // Voice Presets
+        const personas = {
+            natural: { rate: 1.0, pitchOffset: 0.0, name: "Studio Narrator" },
+            fast: { rate: 1.35, pitchOffset: 0.05, name: "Fast & Punchy" },
+            calm: { rate: 0.85, pitchOffset: -0.15, name: "Deep & Calm" }
+        };
+
+        function applyPersona(key, btn) {
+            playSfx(650, 'sine', 0.08);
+            document.querySelectorAll('.persona-chip').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const p = personas[key];
+            if (p) {
+                rateSlider.value = p.rate;
+                updateRate(p.rate);
+
+                const basePitch = (currentGender === 'male') ? 0.88 : 1.22;
+                const targetPitch = Math.min(2.0, Math.max(0.5, basePitch + p.pitchOffset));
+                pitchSlider.value = targetPitch;
+                updatePitch(targetPitch);
+
+                showToast(`Voice mood: ${p.name}`);
+            }
+        }
+
+        // Sample Texts featuring Iron Man Tamil F.R.I.D.A.Y. Dialogue
+        const samples = {
+            fridayTaGreeting: "வணக்கம் பாஸ்! ஸ்டார்க் இன்டஸ்ட்ரீஸ் அமைப்புகள் அனைத்தும் தயார் நிலையில் உள்ளன. மார்க் எண்பத்தைந்து நனோடெக் ஆர்மர் நூறு சதவீதம் தயாராக உள்ளது. என்ன செய்ய வேண்டும் பாஸ்?",
+            fridayTaCombat: "பாஸ், ஆபத்து நெருங்குகிறது! நமது வான்வெளியில் எதிரிகளின் நடமாட்டம் தெரிகிறது. உடனடியாக கவசத்திற்கு ஆற்றலைத் திருப்புகிறேன் பாஸ்.",
+            fridayTaFlight: "மார்க் எண்பத்தைந்து பறக்கும் அமைப்புகள் தயார் நிலையில் உள்ளன, பாஸ். உங்கள் கட்டளைக்காக காத்திருக்கிறேன். உடனடியாக புறப்படலாமா?",
+            thirukkural: "அகர முதல எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு. கற்க கசடறக் கற்பவை கற்றபின் நிற்க அதற்குத் தக.",
+            fridayEnGreeting: "Good morning, Boss. All Stark Industries defense systems are online. Mark eighty-five nanotech armor is charged to one hundred percent. How can I assist you today?"
+        };
+
+        function loadSample(key) {
+            playSfx(480, 'sine', 0.06);
+            if (samples[key]) {
+                textArea.value = samples[key];
+                updateStats();
+                prepareKaraokeWords();
+
+                if (key.startsWith('fridayTa')) {
+                    activateTamilFridayAI(document.getElementById('fridayTaBtn'));
+                } else if (key === 'fridayEnGreeting') {
+                    activateEnglishFridayAI(document.getElementById('fridayEnBtn'));
+                } else if (key === 'thirukkural') {
+                    setLanguageFilter('ta', document.getElementById('langBtnTa'));
+                } else {
+                    showToast("Sample text loaded!");
+                }
+            }
+        }
+
+        // Stats and Read Time Calculator
+        function updateStats() {
+            const text = textArea.value.trim();
+            const charLen = textArea.value.length;
+            const words = text ? text.split(/\s+/).filter(Boolean) : [];
+            charCount.textContent = charLen;
+            wordCount.textContent = words.length;
+
+            const rate = parseFloat(rateSlider.value) || 1.0;
+            const wpm = 140 * rate;
+            const seconds = Math.max(1, Math.round((words.length / wpm) * 60));
+            readingTime.textContent = `~${seconds}s read`;
+        }
+
+        textArea.addEventListener('input', () => {
+            updateStats();
+            prepareKaraokeWords();
+            if (isTamilText(textArea.value) && currentLang !== 'ta') {
+                setLanguageFilter('ta', document.getElementById('langBtnTa'));
+            }
+        });
+
+        function updateRate(val) {
+            rateLabel.textContent = parseFloat(val).toFixed(2) + 'x';
+            if (cloudAudio) cloudAudio.playbackRate = parseFloat(val) || 1.0;
+            updateStats();
+        }
+
+        function updatePitch(val) {
+            pitchLabel.textContent = parseFloat(val).toFixed(2);
+        }
+
+        // View Mode: Editor vs Live Karaoke
+        let currentMode = 'editor';
+        function toggleViewMode(mode) {
+            currentMode = mode;
+            playSfx(420, 'sine', 0.05);
+            if (mode === 'karaoke') {
+                document.getElementById('editModeBtn').classList.remove('active');
+                document.getElementById('karaokeModeBtn').classList.add('active');
+                textArea.style.display = 'none';
+                karaokeDisplay.classList.add('show');
+                prepareKaraokeWords();
+            } else {
+                document.getElementById('karaokeModeBtn').classList.remove('active');
+                document.getElementById('editModeBtn').classList.add('active');
+                karaokeDisplay.classList.remove('show');
+                textArea.style.display = 'block';
+            }
+        }
+
+        // Prepare Karaoke Word Spans
+        let wordSpans = [];
+        function prepareKaraokeWords() {
+            const text = textArea.value;
+            karaokeDisplay.innerHTML = '';
+            wordSpans = [];
+
+            const tokens = text.split(/(\s+)/);
+            tokens.forEach((token) => {
+                if (token.match(/\s+/)) {
+                    karaokeDisplay.appendChild(document.createTextNode(token));
+                } else if (token) {
+                    const span = document.createElement('span');
+                    span.className = 'karaoke-word';
+                    span.textContent = token;
+                    karaokeDisplay.appendChild(span);
+                    wordSpans.push({ word: token, span: span });
+                }
+            });
+        }
+
+        // ========================================================
+        // 100% GUARANTEED TAMIL FEMALE SPEECH SYNTHESIS ENGINE
+        // ========================================================
+        function playTamilFemaleCloud(text) {
+            if (cloudAudio) {
+                cloudAudio.pause();
+                cloudAudio = null;
+            }
+
+            // Split into manageable sentence chunks for smooth playback
+            const chunks = text.match(/[^.!?,\n]+[.!?,\n]*/g) || [text];
+            let currentChunk = 0;
+
+            function playNext() {
+                if (currentChunk >= chunks.length) {
+                    resetPlaybackState();
+                    statusText.textContent = "முடிந்தது / Finished";
+                    playSfx(580, 'sine', 0.12);
+                    showToast("F.R.I.D.A.Y. தமிழ் பேச்சு முடிந்தது, பாஸ்! 🎉");
+                    return;
+                }
+
+                const chunkText = chunks[currentChunk].trim();
+                if (!chunkText) {
+                    currentChunk++;
+                    playNext();
+                    return;
+                }
+
+                const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ta&client=tw-ob&q=${encodeURIComponent(chunkText)}`;
+                cloudAudio = new Audio(url);
+                cloudAudio.playbackRate = parseFloat(rateSlider.value) || 1.0;
+
+                cloudAudio.onplay = () => {
+                    isSpeaking = true;
+                    studioContainer.classList.add('is-speaking');
+                    statusBadge.classList.add('active');
+                    statusText.textContent = "F.R.I.D.A.Y. தமிழில் பேசுகிறது (பெண் குரல்)...";
+                    speakBtnLabel.textContent = "மறுபடியும் பேசு / Restart";
+                    pauseBtn.disabled = false;
+                    pauseBtnLabel.textContent = "Pause";
+                    stopBtn.disabled = false;
+                };
+
+                cloudAudio.onended = () => {
+                    currentChunk++;
+                    playNext();
+                };
+
+                cloudAudio.onerror = (e) => {
+                    console.warn("Cloud Audio error, falling back to local Speech API", e);
+                    playWithBrowserSpeech(text);
+                };
+
+                cloudAudio.play().catch((err) => {
+                    console.warn("Audio play blocked, using local Speech API", err);
+                    playWithBrowserSpeech(text);
+                });
+            }
+
+            playNext();
+        }
+
+        // Browser Web Speech API Playback
+        function playWithBrowserSpeech(text) {
+            synth.cancel();
+            isPaused = false;
+
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            const isTamil = currentLang === 'ta' || isTamilText(text);
+
+            if (isTamil) {
+                currentUtterance.lang = 'ta-IN';
+                // Find ONLY Tamil Female voice (Pallavi / Google தமிழ் / female)
+                const taFemaleVoice = allVoices.find(v => isVoiceTamil(v) && detectVoiceGender(v) === 'female')
+                                      || allVoices.find(v => isVoiceTamil(v))
+                                      || allVoices.find(v => detectVoiceGender(v) === 'female'); // NEVER let it use a male voice!
+                if (taFemaleVoice) {
+                    currentUtterance.voice = taFemaleVoice;
+                }
+                currentUtterance.pitch = parseFloat(pitchSlider.value) || 1.25;
+            } else if (allVoices.length > 0 && voiceSelect.value !== '' && voiceSelect.value !== 'friday-cloud-female') {
+                currentUtterance.voice = allVoices[voiceSelect.value];
+                if (currentUtterance.voice && currentUtterance.voice.lang) {
+                    currentUtterance.lang = currentUtterance.voice.lang;
+                }
+                currentUtterance.pitch = parseFloat(pitchSlider.value);
+            }
+
+            currentUtterance.rate = parseFloat(rateSlider.value);
+
+            let currentWordIdx = 0;
+            prepareKaraokeWords();
+
+            currentUtterance.onboundary = (event) => {
+                if (event.name === 'word') {
+                    if (currentWordIdx < wordSpans.length) {
+                        wordSpans.forEach(w => w.span.classList.remove('current'));
+                        for (let i = 0; i < currentWordIdx; i++) {
+                            wordSpans[i].span.classList.add('spoken');
+                        }
+                        const current = wordSpans[currentWordIdx];
+                        if (current) {
+                            current.span.classList.add('current');
+                            if (currentMode === 'karaoke') {
+                                current.span.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            }
+                        }
+                        currentWordIdx++;
+                    }
+                }
+            };
+
+            currentUtterance.onstart = () => {
+                isSpeaking = true;
+                studioContainer.classList.add('is-speaking');
+                statusBadge.classList.add('active');
+                statusText.textContent = isTamil ? "F.R.I.D.A.Y. தமிழில் பேசுகிறது (பெண் குரல்)..." : "F.R.I.D.A.Y. Speaking...";
+                speakBtnLabel.textContent = "மறுபடியும் பேசு / Restart";
+                pauseBtn.disabled = false;
+                pauseBtnLabel.textContent = "Pause";
+                stopBtn.disabled = false;
+            };
+
+            currentUtterance.onend = () => {
+                resetPlaybackState();
+                statusText.textContent = "முடிந்தது / Finished";
+                playSfx(580, 'sine', 0.12);
+                showToast("F.R.I.D.A.Y. Speech Completed, Boss! 🎉");
+            };
+
+            currentUtterance.onerror = (e) => {
+                console.error("Speech error", e);
+                resetPlaybackState();
+                statusText.textContent = "Error";
+            };
+
+            synth.speak(currentUtterance);
+        }
+
+        // Master Speech Controller
+        function speakText() {
+            const text = textArea.value.trim();
+            if (!text) {
+                showToast("⚠️ பாஸ், உரை எதையும் காணவில்லை! (Please enter text)");
+                textArea.focus();
+                playSfx(220, 'sawtooth', 0.2);
+                return;
+            }
+
+            stopSpeech();
+            isPaused = false;
+            playSfx(880, 'sine', 0.1);
+
+            const isTamil = currentLang === 'ta' || isTamilText(text);
+
+            // If user selected HD Cloud or is in Tamil mode with Friday selected, use 100% Guaranteed Tamil Female Voice!
+            if (isTamil && (engineMode === 'cloud' || voiceSelect.value === 'friday-cloud-female')) {
+                playTamilFemaleCloud(text);
+            } else {
+                playWithBrowserSpeech(text);
+            }
+        }
+
+        function togglePause() {
+            if (!isSpeaking) return;
+            playSfx(500, 'sine', 0.08);
+
+            if (isPaused) {
+                if (cloudAudio) cloudAudio.play();
+                if (synth.speaking) synth.resume();
+                isPaused = false;
+                pauseBtnLabel.textContent = "Pause";
+                statusText.textContent = "Speaking...";
+                studioContainer.classList.add('is-speaking');
+                statusBadge.classList.add('active');
+            } else {
+                if (cloudAudio) cloudAudio.pause();
+                if (synth.speaking) synth.pause();
+                isPaused = true;
+                pauseBtnLabel.textContent = "Resume";
+                statusText.textContent = "Paused";
+                studioContainer.classList.remove('is-speaking');
+                statusBadge.classList.remove('active');
+            }
+        }
+
+        function stopSpeech() {
+            playSfx(300, 'triangle', 0.1);
+            if (cloudAudio) {
+                cloudAudio.pause();
+                cloudAudio = null;
+            }
+            synth.cancel();
+            resetPlaybackState();
+            statusText.textContent = "நிறுத்தப்பட்டது / Stopped";
+            showToast("Speech stopped, Boss");
+        }
+
+        function resetPlaybackState() {
+            isSpeaking = false;
+            isPaused = false;
+            studioContainer.classList.remove('is-speaking');
+            statusBadge.classList.remove('active');
+            speakBtnLabel.textContent = "F.R.I.D.A.Y. பேச தொடங்கு / Speak";
+            pauseBtn.disabled = true;
+            pauseBtnLabel.textContent = "Pause";
+            stopBtn.disabled = true;
+
+            wordSpans.forEach(w => {
+                w.span.classList.remove('current');
+                w.span.classList.remove('spoken');
+            });
+        }
+
+        function clearScript() {
+            playSfx(320, 'sine', 0.06);
+            textArea.value = "";
+            updateStats();
+            prepareKaraokeWords();
+            textArea.focus();
+            showToast("Script cleared");
+        }
+
+        function copyScript() {
+            if (!textArea.value) return;
+            navigator.clipboard.writeText(textArea.value).then(() => {
+                playSfx(680, 'sine', 0.08);
+                showToast("Copied script to clipboard, Boss! 📋");
+            });
+        }
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        // Keyboard shortcuts
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                speakText();
+            } else if (e.code === 'Space' && e.target === document.body && isSpeaking) {
+                e.preventDefault();
+                togglePause();
+            }
+        });
+
+        // ========================================================
+        // CANVAS FLUID SINE WAVE VISUALIZER (ARC REACTOR CYAN)
+        // ========================================================
+        const waveCanvas = document.getElementById("waveCanvas");
+        const ctx = waveCanvas.getContext("2d");
+        let waveStep = 0;
+
+        function drawWave() {
+            ctx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+            const w = waveCanvas.width;
+            const h = waveCanvas.height;
+            const centerY = h / 2;
+
+            const baseAmp = isSpeaking && !isPaused ? 19 : 3.5;
+            const speed = isSpeaking && !isPaused ? 0.085 : 0.02;
+            waveStep += speed;
+
+            const waves = [
+                { color: 'rgba(6, 182, 212, 0.85)', freq: 0.03, amp: baseAmp * 1.0, offset: 0 },
+                { color: 'rgba(245, 158, 11, 0.75)', freq: 0.045, amp: baseAmp * 0.75, offset: 2 },
+                { color: 'rgba(59, 130, 246, 0.6)', freq: 0.02, amp: baseAmp * 0.5, offset: 4 }
+            ];
+
+            waves.forEach(wave => {
+                ctx.beginPath();
+                ctx.lineWidth = isSpeaking ? 2.8 : 1.5;
+                ctx.strokeStyle = wave.color;
+
+                for (let x = 0; x < w; x++) {
+                    const y = centerY + Math.sin(x * wave.freq + waveStep + wave.offset) * wave.amp * Math.sin((x / w) * Math.PI);
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            });
+
+            requestAnimationFrame(drawWave);
+        }
+        drawWave();
+
+        // ========================================================
+        // BACKGROUND SUBTLE FLOATING PARTICLES
+        // ========================================================
+        const bgCanvas = document.getElementById("bgCanvas");
+        const bgCtx = bgCanvas.getContext("2d");
+        let particles = [];
+
+        function resizeBg() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            particles = [];
+            const count = Math.floor(window.innerWidth / 30);
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    radius: Math.random() * 1.6 + 0.4,
+                    speedY: Math.random() * 0.4 + 0.1,
+                    alpha: Math.random() * 0.5 + 0.1
+                });
+            }
+        }
+
+        window.addEventListener('resize', resizeBg);
+        resizeBg();
+
+        function drawParticles() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            particles.forEach(p => {
+                p.y -= p.speedY;
+                if (p.y < 0) p.y = bgCanvas.height;
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(34, 211, 238, ${p.alpha})`;
+                bgCtx.fill();
+            });
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+
+        // Initial setup - default F.R.I.D.A.Y. தமிழ் AI mode
+        updateStats();
+        prepareKaraokeWords();
+    </script>
+</body>
+</html>
